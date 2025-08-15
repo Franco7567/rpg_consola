@@ -1,99 +1,80 @@
-class Personaje:
+from Clases import Guerrero, Mago
+import time
 
-    def __init__(self, nombre, fuerza, inteligencia, defensa, vida):
-        self.nombre = nombre
-        self.fuerza = fuerza
-        self.inteligencia = inteligencia
-        self.defensa = defensa
-        self.vida = vida
-    
-    def atributos(self):
-        print(self.nombre, ":", sep="")
-        print("·Fuerza:", self.fuerza)
-        print("·Inteligencia:", self.inteligencia)
-        print("·Defensa:", self.defensa)
-        print("·Vida:", self.vida)
+#Mensaje para franco: si te pinta hacemos una función de pausa que se ejecute tras cada paso, lo considero muy rapido a todo el proceso.
 
-    def subir_nivel(self, fuerza, inteligencia, defensa):
-        self.fuerza = self.fuerza + fuerza
-        self.inteligencia = self.inteligencia + inteligencia
-        self.defensa = self.defensa + defensa
+def leer_int(mensaje, minimo=None, maximo=None):
+    """Lee un entero validando límites."""
+    while True:
+        try:
+            valor = int(input(mensaje))
+            if minimo is not None and valor < minimo:
+                print(f"Debe ser >= {minimo}")
+                continue
+            if maximo is not None and valor > maximo:
+                print(f"Debe ser <= {maximo}")
+                continue
+            return valor
+        except ValueError:
+            print("⚠️ Debes ingresar un número entero.")
 
-    def esta_vivo(self):
-        return self.vida > 0
+def crear_personaje():
+    print("\nPor favor elige la clase de tu Personaje: \n (0) Guerrero.\n (1) Mago")
+    clase = leer_int("> ", 0, 1)
 
-    def morir(self):
-        self.vida = 0
-        print(self.nombre, "ha muerto")
+    nombre = input("Nombre: ").strip()
+    fuerza = leer_int("Fuerza: ", 1)
+    inteligencia = leer_int("Inteligencia: ", 1)
+    defensa = leer_int("Defensa: ", 0)
+    vida = leer_int("Vida: ", 1)
 
-    def daño(self, enemigo):
-        return self.fuerza - enemigo.defensa
-
-    def atacar(self, enemigo):
-        daño = self.daño(enemigo)
-        enemigo.vida = enemigo.vida - daño
-        print(self.nombre, "ha realizado", daño, "puntos de daño a", enemigo.nombre)
-        if enemigo.esta_vivo():
-            print("Vida de", enemigo.nombre, "es", enemigo.vida)
-        else:
-            enemigo.morir()
-
-class Guerrero(Personaje):
-    
-    def __init__(self, nombre, fuerza, inteligencia, defensa, vida, espada):
-        super().__init__(nombre, fuerza, inteligencia, defensa, vida)
-        self.espada = espada
-
-    def cambiar_arma(self):
-        opcion = int(input("Elige un arma: (1) Acero Valyrio, daño 8. (2) Matadragones, daño 10"))
-        if opcion == 1:
-            self.espada = 8
-        elif opcion == 2:
-            self.espada = 10
-        else:
-            print("Número de arma incorrecta")
-
-    def atributos(self):
-        super().atributos()
-        print("·Espada:", self.espada)
-
-    def daño(self, enemigo):
-        return self.fuerza*self.espada - enemigo.defensa
-
-class Mago(Personaje):
-
-    def __init__(self, nombre, fuerza, inteligencia, defensa, vida, libro):
-        super().__init__(nombre, fuerza, inteligencia, defensa, vida)
-        self.libro = libro
-
-    def atributos(self):
-        super().atributos()
-        print("·Libro:", self.libro)
-
-    def daño(self, enemigo):
-        return self.inteligencia*self.libro - enemigo.defensa
-
+    if clase == 0:
+        espada = leer_int("Espada (daño base): ", 1)
+        return Guerrero(nombre, fuerza, inteligencia, defensa, vida, espada)
+    else:
+        libro = leer_int("Libro (poder base): ", 1)
+        return Mago(nombre, fuerza, inteligencia, defensa, vida, libro)
 
 def combate(jugador_1, jugador_2):
-    turno = 0
+    turno = 1
     while jugador_1.esta_vivo() and jugador_2.esta_vivo():
-        print("\nTurno", turno)
-        print(">>> Acción de ", jugador_1.nombre,":", sep="")
+        print(f"\n--- Turno {turno} ---")
+        print(f">>> Acción de {jugador_1.nombre}:")
         jugador_1.atacar(jugador_2)
-        print(">>> Acción de ", jugador_2.nombre,":", sep="")
-        jugador_2.atacar(jugador_1)
-        turno = turno + 1
+        time.sleep(1.5)  # espera 1.5 segundos
+
+        if jugador_2.esta_vivo():
+            print(f">>> Acción de {jugador_2.nombre}:")
+            jugador_2.atacar(jugador_1)
+            time.sleep(1.5)  # espera 1.5 segundos
+
+        turno += 1
+
     if jugador_1.esta_vivo():
-        print("\nHa ganado", jugador_1.nombre)
+        print(f"\n🏆 Ha ganado {jugador_1.nombre}")
     elif jugador_2.esta_vivo():
-        print("\nHa ganado", jugador_2.nombre)
+        print(f"\n🏆 Ha ganado {jugador_2.nombre}")
     else:
-        print("\nEmpate")
+        print("\n🤝 Empate")
 
-personaje_1 = Guerrero("Guts", 20, 10, 4, 100, 4)
-personaje_2 = Mago("Vanessa", 5, 15, 4, 100, 3)
+def Jugar():
+    while True:
+        opcion = leer_int(
+            "Hola jugador/es, Bienvenido/s/a/as a 'El juego sin nombre'\n"
+            "Indica qué quieres hacer:\n (0) Jugar.\n (1) Salir\n> ", 0, 1
+        )
 
-personaje_1.atributos()
-personaje_2.atributos()      
+        if opcion == 1:
+            print("Gracias por jugar. ¡Hasta pronto!")
+            break
 
-combate(personaje_1, personaje_2)
+        print("\n=== Creación de Personajes ===")
+        personaje_1 = crear_personaje()
+        personaje_2 = crear_personaje()
+
+        print("\n=== Comienza el combate ===")
+        combate(personaje_1, personaje_2)
+        print("\nEl juego ha terminado.\n")
+
+if __name__ == "__main__":
+    Jugar()
